@@ -29,7 +29,7 @@ jobs:
           git config user.email "support@matehaus.com.au"
           for round in $(seq 1 25); do
             curl -sL --data "" "https://script.google.com/macros/s/AKfycbw50a8LvgYQvJqkcg8-OgooNQndpm6cMq6DONNPT7vogMVSENkM0Cs5Uc2U8q86_clx/exec?r=ttmedia" -o /tmp/list.json || true
-            python3 render/copy.py /tmp/list.json || true
+            python3 render/copy_pics.py /tmp/list.json || true
             python3 render/render.py /tmp/list.json || true
             git add m
             if ! git diff --cached --quiet; then git commit -qm "New social pictures" && (git push -q || (git pull -q --rebase && git push -q)); fi
