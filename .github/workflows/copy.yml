@@ -1,4 +1,4 @@
-name: Copy social pictures
+name: Copy social pictures and make listing slides
 # Every 5 minutes: asks the MateHaus backend which pictures TikTok posts are waiting for,
 # copies them from Wix media into m/, so they are served at https://media.matehaus.com.au/m/<name>
 on:
@@ -13,7 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Copy new pictures
+      - name: Tools for slides
+        run: |
+          mkdir -p ~/.fonts && cp fonts/*.ttf ~/.fonts/ && fc-cache -f >/dev/null
+          pip install -q opencv-python-headless cairocffi numpy
+      - name: Copy new pictures and make listing slides
         run: |
           curl -sL -X POST "https://script.google.com/macros/s/AKfycbw50a8LvgYQvJqkcg8-OgooNQndpm6cMq6DONNPT7vogMVSENkM0Cs5Uc2U8q86_clx/exec?r=ttmedia" -o /tmp/list.json || true
           python3 - <<'PY'
@@ -28,6 +32,7 @@ jobs:
               try: urllib.request.urlretrieve('https://static.wixstatic.com/media/' + n, out); print('copied', out)
               except Exception as e: print('skip', n, e)
           PY
+          python3 render/render.py /tmp/list.json || true
           git config user.name "MateHaus media"
           git config user.email "support@matehaus.com.au"
           git add m
