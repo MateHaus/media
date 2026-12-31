@@ -10,33 +10,28 @@ on:
     paths-ignore: ['m/**']
 permissions:
   contents: write
-concurrency: copy
+concurrency:
+  group: copy
+  cancel-in-progress: false
 jobs:
   copy:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Tools for slides
         run: |
           mkdir -p ~/.fonts && cp fonts/*.ttf ~/.fonts/ && fc-cache -f >/dev/null
           pip install -q opencv-python-headless cairocffi numpy
-      - name: Copy new pictures and make listing slides
+      - name: Copy new pictures and make listing slides (checks every 2 minutes for about 50 minutes)
         run: |
-          curl -sL --data "" "https://script.google.com/macros/s/AKfycbw50a8LvgYQvJqkcg8-OgooNQndpm6cMq6DONNPT7vogMVSENkM0Cs5Uc2U8q86_clx/exec?r=ttmedia" -o /tmp/list.json || true
-          python3 - <<'PY'
-          import json, os, re, urllib.request
-          try: names = json.load(open('/tmp/list.json')).get('files', [])
-          except Exception: names = []
-          os.makedirs('m', exist_ok=True)
-          for n in names:
-              if not re.fullmatch(r'[0-9a-f]{6}_[0-9a-f]{32}~mv2\.(jpg|jpeg|webp)', n): continue
-              out = 'm/' + n.replace('~', '-')
-              if os.path.exists(out): continue
-              try: urllib.request.urlretrieve('https://static.wixstatic.com/media/' + n, out); print('copied', out)
-              except Exception as e: print('skip', n, e)
-          PY
-          python3 render/render.py /tmp/list.json || true
           git config user.name "MateHaus media"
           git config user.email "support@matehaus.com.au"
-          git add m
-          git diff --cached --quiet || (git commit -m "New social pictures" && git push)
+          for round in $(seq 1 25); do
+            curl -sL --data "" "https://script.google.com/macros/s/AKfycbw50a8LvgYQvJqkcg8-OgooNQndpm6cMq6DONNPT7vogMVSENkM0Cs5Uc2U8q86_clx/exec?r=ttmedia" -o /tmp/list.json || true
+            python3 render/copy.py /tmp/list.json || true
+            python3 render/render.py /tmp/list.json || true
+            git add m
+            if ! git diff --cached --quiet; then git commit -qm "New social pictures" && (git push -q || (git pull -q --rebase && git push -q)); fi
+            [ "$round" = 25 ] || sleep 120
+          done
