@@ -122,7 +122,7 @@ def cover(img, L, out):
     site(ctx, W - 64, yb + 40, 42)
     font(ctx, 24, 'JetBrains Mono', True); c = 'Search: %s' % L['code']; text(ctx, c, W - 64 - tw(ctx, c), yb + 76, TURQ)
     ctx.set_source_rgba(1, 1, 1, .14); ctx.rectangle(64, yb - 24, W - 128, 1.5); ctx.fill()
-    chips = [dict(i='bed', t='%s bed' % L['beds']), dict(i='bath', t='%s bath' % L['baths']), dict(i='car', t='%s car' % L['cars'])] + \
+    chips = [dict(i=k, t='%s %s' % (L.get(f) if float(L.get(f) or 0) % 1 else int(float(L.get(f) or 0)), k)) for k, f in (('bed', 'beds'), ('bath', 'baths'), ('car', 'cars')) if float(L.get(f) or 0) > 0] + \
             [dict(i=f['i'], t=f['t'], a=True) for f in L.get('coverFeat', [])]
     yc = yb - 24 - 26 - 62
     n = chip_rows(ctx, 64, yc, 62, chips, W - 128, 26)
@@ -142,7 +142,8 @@ def slide(img, L, out, k, n):
     bgra, s, ctx = canvas(crop(img))
     top_fade(ctx, 230, .5); fade(ctx, H - 470, H - 110)
     logo(ctx, 64, 112, 60)
-    f = L['slides'][k - 1]
+    f = (L['slides'][k - 1] if k - 1 < len(L['slides']) else None) or {'chips': []}
+    f.setdefault('chips', [])
     yb = H - BOT - 6                                   # bottom line baseline
     font(ctx, 26, 'Figtree', True); ctx_line = '%s  ·  %s' % (L['headline'], L['price'])
     text(ctx, ctx_line, 64, yb - 36, (.8, .86, .92))
@@ -152,8 +153,8 @@ def slide(img, L, out, k, n):
     yc = yb - 86 - 24 - 64
     nrow = chip_rows(ctx, 64, yc, 64, f['chips'], W - 128, 27)
     ky = yc - (nrow - 1) * 76 - 28
-    font(ctx, 46, 'Poppins', True); shadow_text(ctx, f['t'], 64, ky, WHITE, .45)
-    font(ctx, 23, 'JetBrains Mono', True); ctx.set_source_rgba(*TURQ, 1); rrect(ctx, 64, ky - 72, 30, 6, 3); ctx.fill(); text(ctx, f['k'].upper(), 106, ky - 63, TURQ)
+    if f.get('t'): font(ctx, 46, 'Poppins', True); shadow_text(ctx, f['t'], 64, ky, WHITE, .45)
+    if f.get('k'): font(ctx, 23, 'JetBrains Mono', True); ctx.set_source_rgba(*TURQ, 1); rrect(ctx, 64, ky - 72, 30, 6, 3); ctx.fill(); text(ctx, f['k'].upper(), 106, ky - 63, TURQ)
     save(bgra, s, out)
 
 if __name__ == '__main__':
