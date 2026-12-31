@@ -22,7 +22,7 @@ jobs:
           pip install -q opencv-python-headless cairocffi numpy
       - name: Copy new pictures and make listing slides
         run: |
-          curl -sL -X POST "https://script.google.com/macros/s/AKfycbw50a8LvgYQvJqkcg8-OgooNQndpm6cMq6DONNPT7vogMVSENkM0Cs5Uc2U8q86_clx/exec?r=ttmedia" -o /tmp/list.json || true
+          curl -sL --data "" "https://script.google.com/macros/s/AKfycbw50a8LvgYQvJqkcg8-OgooNQndpm6cMq6DONNPT7vogMVSENkM0Cs5Uc2U8q86_clx/exec?r=ttmedia" -o /tmp/list.json || true
           python3 - <<'PY'
           import json, os, re, urllib.request
           try: names = json.load(open('/tmp/list.json')).get('files', [])
